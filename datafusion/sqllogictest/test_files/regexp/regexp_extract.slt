@@ -1,0 +1,123 @@
+# Licensed to the Apache Software Foundation (ASF) under one
+# or more contributor license agreements.  See the NOTICE file
+# distributed with this work for additional information
+# regarding copyright ownership.  The ASF licenses this file
+# to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance
+# with the License.  You may obtain a copy of the License at
+
+#   http://www.apache.org/licenses/LICENSE-2.0
+
+# Unless required by applicable law or agreed to in writing,
+# software distributed under the License is distributed on an
+# "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+# KIND, either express or implied.  See the License for the
+# specific language governing permissions and limitations
+# under the License.
+
+# Import common test data
+include ./init_data.slt.part
+
+# Basic scalar usage
+query T
+SELECT regexp_extract('100-200', '(\d+)-(\d+)', 1);
+----
+100
+
+query T
+SELECT regexp_extract('100-200', '(\d+)-(\d+)', 0);
+----
+100-200
+
+# Out-of-range capture group returns empty string
+query T
+SELECT regexp_extract('100-200', '(\d+)-(\d+)', 3);
+----
+(empty)
+
+# Optional flags
+query T
+SELECT regexp_extract('aBc', '(b|d)', 1, 'i');
+----
+B
+
+# No match returns empty string (not NULL)
+query T
+SELECT regexp_extract('no match', '(\d+)', 0);
+----
+(empty)
+
+# Null propagation
+query T
+SELECT regexp_extract(NULL, '(\d+)', 0);
+----
+NULL
+
+query T
+SELECT regexp_extract('100', NULL, 0);
+----
+NULL
+
+query T
+SELECT regexp_extract('100', '(\d+)', NULL);
+----
+NULL
+
+query T
+SELECT regexp_extract('aBc', '(b|d)', 1, NULL);
+----
+(empty)
+
+# Validate registration via table inputs (Utf8)
+query T
+SELECT regexp_extract(str, pattern, 1) FROM regexp_test_data;
+----
+NULL
+a
+A
+(empty)
+(empty)
+(empty)
+(empty)
+010
+(empty)
+(empty)
+(empty)
+(empty)
+
+# Validate registration + Utf8View support
+statement ok
+CREATE TABLE t_stringview AS
+SELECT arrow_cast(str, 'Utf8View') as str, arrow_cast(pattern, 'Utf8View') as pattern FROM regexp_test_data;
+
+query T
+SELECT regexp_extract(str, pattern, 1) FROM t_stringview;
+----
+NULL
+a
+A
+(empty)
+(empty)
+(empty)
+(empty)
+010
+(empty)
+(empty)
+(empty)
+(empty)
+
+statement ok
+DROP TABLE t_stringview;
+
+# Validate LargeUtf8 inputs
+query T
+SELECT regexp_extract(arrow_cast('100-200', 'LargeUtf8'), '(\d+)-(\d+)', 2);
+----
+200
+
+# Error cases
+query error Error during planning: regexp_extract\(\) does not support the "global" flag
+SELECT regexp_extract('100-200', '(\d+)-(\d+)', 1, 'g');
+
+query error Error during planning: regexp_extract group index must be non-negative, got -1
+SELECT regexp_extract('100-200', '(\d+)-(\d+)', -1);

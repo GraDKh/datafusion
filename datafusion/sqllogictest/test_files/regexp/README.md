@@ -29,6 +29,7 @@ regexp/
     - regexp_like.slt         // Tests for regexp_like function
     - regexp_count.slt        // Tests for regexp_count function
     - regexp_match.slt        // Tests for regexp_match function
+    - regexp_extract.slt      // Tests for regexp_extract function
     - regexp_replace.slt      // Tests for regexp_replace function
 ```
 
@@ -37,7 +38,8 @@ regexp/
 1. `regexp_like`: Check if a string matches a regular expression
 2. `regexp_count`: Count occurrences of a pattern in a string
 3. `regexp_match`: Extract matching substrings
-4. `regexp_replace`: Replace matched substrings
+4. `regexp_extract`: Extract a capture group from a matching substring
+5. `regexp_replace`: Replace matched substrings
 
 ## Test Data
 
